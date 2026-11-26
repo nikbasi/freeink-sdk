@@ -19,6 +19,7 @@ marker and the launcher's checks in the same change.
 | `FREEINK_ED047TC2_CLEAN_FRAMES_PER_DRIVE` | `ED047TC2Waveform.h` | aurora's clean bank: 2*L[15] frames instead of 3*L[15] (about 3.4 s down to 2.5 s at 24 C). |
 | `FREEINK_T5S3_STAGED_RAIL_PARK` | `BoardT5S3.h` | STV, VCOM, discharge wait, boost rails, then WAKEUP, so a settled page does not fade to grey. |
 | `FREEINK_T5S3_WAVEFORM_FLOOR_C` | `BoardT5S3.h` | Warm panels keep the 21-frame drive; shorter impulses do not latch. |
+| `FREEINK_T5S3_RUNTIME_VCOM` | `BoardT5S3.h` | `setEpdVcomMv()`: the panel VCOM is a saved launcher setting, so a panel whose header fades while a list scrolls can be tuned without its label. |
 
 Two driver details have no marker but are checked by the launcher script:
 

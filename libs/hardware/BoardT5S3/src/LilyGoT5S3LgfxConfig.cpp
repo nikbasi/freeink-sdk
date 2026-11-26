@@ -3,9 +3,13 @@
 #include <LgfxEpdConfig.h>
 #include <Wire.h>
 
+#include <algorithm>
+
 namespace {
 
-constexpr int kDefaultVcomMv = -1600;
+// LilyGO's own T5 S3 Pro firmware (factory app and examples) starts the panel
+// at -1.56 V and lets the user tune it; so does BoardT5S3::setEpdVcomMv().
+int gVcomMv = BoardT5S3::kEpdVcomDefaultMv;
 constexpr uint8_t kTpsRegTmstValue = 0x00;
 constexpr uint8_t kTpsRegEnable = 0x01;
 constexpr uint8_t kTpsRegVcom = 0x03;
@@ -183,7 +187,7 @@ bool epdPowerOn() {
     return false;
   }
 
-  const uint16_t vcom = static_cast<uint16_t>(-kDefaultVcomMv / 10);
+  const uint16_t vcom = static_cast<uint16_t>(-gVcomMv / 10);
   const uint8_t vcomBytes[2] = {static_cast<uint8_t>(vcom & 0xFF), static_cast<uint8_t>(vcom >> 8)};
   if (!writeTpsRegister(kTpsRegVcom, vcomBytes, sizeof(vcomBytes))) {
     epdPowerOff();
@@ -296,6 +300,14 @@ freeink::LgfxEpdConfig buildConfig() {
 }
 
 }  // namespace
+
+namespace BoardT5S3 {
+
+void setEpdVcomMv(int mv) { gVcomMv = std::min(kEpdVcomMaxMv, std::max(kEpdVcomMinMv, mv)); }
+
+int epdVcomMv() { return gVcomMv; }
+
+}  // namespace BoardT5S3
 
 namespace freeink {
 

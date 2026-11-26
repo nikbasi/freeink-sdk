@@ -11,6 +11,9 @@
 // Warm panels still get the room-temperature drive length: shorter impulses do
 // not latch and the page relaxes to grey.
 #define FREEINK_T5S3_WAVEFORM_FLOOR_C 26
+// setEpdVcomMv(): the panel's VCOM can be tuned at runtime. Panels differ, and
+// one off its own value fades whatever a partial refresh leaves undriven.
+#define FREEINK_T5S3_RUNTIME_VCOM 1
 
 namespace BoardT5S3 {
 
@@ -59,5 +62,16 @@ bool parkEpdPowerForSleep();
 // board actually slept with.
 uint8_t lastEpdParkState();
 bool lastEpdParkOk();
+
+// Panel VCOM in millivolts, as the TPS65185 drives it (negative, e.g. -1560).
+// Each ED047TC panel ships with its own value on its flex-cable label; one off
+// it biases every pixel a partial refresh leaves undriven, so a header above a
+// scrolling list fades to grey. Takes effect the next time the rails come up
+// (the next refresh). Clamped to kEpdVcomMinMv..kEpdVcomMaxMv.
+constexpr int kEpdVcomDefaultMv = -1560;
+constexpr int kEpdVcomMinMv = -2500;
+constexpr int kEpdVcomMaxMv = -500;
+void setEpdVcomMv(int mv);
+int epdVcomMv();
 
 }  // namespace BoardT5S3
